@@ -183,6 +183,5 @@ Before presenting a Track B or Track C decision as validated, confirm each item.
 ## Reference Material
 
 - Optional record formats for Tracks B and C: [references/templates.md](references/templates.md)
-- Behavioral evaluation scenarios used to develop this skill: [evals/evals.json](evals/evals.json)
-- Observed baseline and revised-skill behavior: [evals/baseline-results.md](evals/baseline-results.md) and [evals/results.md](evals/results.md)
-- The original principles this skill was derived from: [docs/original-draft.md](docs/original-draft.md)
+
+Repository-only material (not needed to use the skill, and not copied by the documented install): the evaluation scenarios in `evals/evals.json`, the observed behavior records in `evals/`, and the original source principles in `docs/original-draft.md`.

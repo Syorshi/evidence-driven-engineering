@@ -89,6 +89,13 @@ class ValidRepositoryTests(RepositoryFixture):
         self.assertEqual(validate_skill.validate_repository(root), [])
 
     def test_real_repository_has_no_errors(self):
+        """Integration guard: this repository must itself be valid.
+
+        This intentionally couples the test to the repository contents. If the
+        skill or its metadata becomes invalid, this test fails loudly rather
+        than letting a broken skill ship. The unit tests above cover the
+        validator's own behavior against fixtures.
+        """
         root = pathlib.Path(__file__).resolve().parents[1]
         self.assertEqual(validate_skill.validate_repository(root), [])
 
@@ -111,6 +118,32 @@ class ValidRepositoryTests(RepositoryFixture):
             VALID_SKILL + "\nSee [templates](references/templates.md).\n",
         )
         self.assertEqual(validate_skill.validate_repository(self.root), [])
+
+    def test_installed_skill_has_no_broken_links(self):
+        """The files the README tells users to copy must be self-contained.
+
+        The install copies SKILL.md and references/ only. If SKILL.md links to
+        evals/ or docs/, every installed copy carries broken links.
+        """
+        repo_root = pathlib.Path(__file__).resolve().parents[1]
+        install_root = self.root / "installed"
+        install_root.mkdir()
+        (install_root / "SKILL.md").write_text(
+            (repo_root / "SKILL.md").read_text(encoding="utf-8"), encoding="utf-8"
+        )
+        (install_root / "references").mkdir()
+        (install_root / "references" / "templates.md").write_text(
+            (repo_root / "references" / "templates.md").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+
+        errors = []
+        validate_skill.check_links(install_root, errors)
+        self.assertEqual(
+            errors,
+            [],
+            "the installed skill copy contains broken links: %s" % errors,
+        )
 
 
 class FrontmatterTests(RepositoryFixture):
@@ -172,6 +205,34 @@ class FrontmatterTests(RepositoryFixture):
         errors = validate_skill.validate_repository(self.root)
         self.assertTrue(any("frontmatter" in error.lower() for error in errors))
 
+    def test_byte_order_mark_before_frontmatter_is_reported(self):
+        self.write_skill(
+            "﻿---\nname: example-skill\n"
+            "description: Use when something applies.\n---\n\nBody\n"
+        )
+        self.write_evals()
+        errors = validate_skill.validate_repository(self.root)
+        self.assertTrue(any("frontmatter" in error.lower() for error in errors))
+
+
+class PortabilityTests(RepositoryFixture):
+    """The validator must not depend on APIs newer than Python 3.8."""
+
+    def test_validator_does_not_use_is_relative_to(self):
+        source = (pathlib.Path(__file__).resolve().parents[1]
+                  / "scripts" / "validate_skill.py").read_text(encoding="utf-8")
+        self.assertNotIn(
+            ".is_relative_to(",
+            source,
+            "pathlib.Path.is_relative_to requires Python 3.9; the validator "
+            "must run on Python 3.8",
+        )
+
+    def test_repository_contains_only_a_bom_free_frontmatter(self):
+        skill = (pathlib.Path(__file__).resolve().parents[1] / "SKILL.md")
+        text = skill.read_text(encoding="utf-8")
+        self.assertFalse(text.startswith("﻿"), "SKILL.md must not start with a BOM")
+
 
 class LinkTests(RepositoryFixture):
     def test_broken_local_link_is_reported(self):
@@ -197,6 +258,14 @@ class LinkTests(RepositoryFixture):
         self.write("SKILL.md", VALID_SKILL + "\nSee [out](../outside.md).\n")
         errors = validate_skill.validate_repository(self.root)
         self.assertTrue(any("outside.md" in error for error in errors))
+
+    def test_link_to_a_directory_is_reported(self):
+        self.write_skill()
+        self.write_evals()
+        (self.root / "references").mkdir()
+        self.write("SKILL.md", VALID_SKILL + "\nSee [dir](references).\n")
+        errors = validate_skill.validate_repository(self.root)
+        self.assertTrue(any("references" in error for error in errors))
 
 
 class EvaluationTests(RepositoryFixture):
@@ -248,6 +317,15 @@ class EvaluationTests(RepositoryFixture):
         self.write_evals(payload)
         errors = validate_skill.validate_repository(self.root)
         self.assertTrue(any("expected_behaviors" in error for error in errors))
+
+
+class NonUtf8Tests(RepositoryFixture):
+    def test_non_utf8_markdown_file_is_reported_not_raised(self):
+        self.write_skill()
+        self.write_evals()
+        (self.root / "broken.md").write_bytes(b"\xff\xfe not utf-8 \x80")
+        errors = validate_skill.validate_repository(self.root)
+        self.assertTrue(any("UTF-8" in error for error in errors))
 
 
 if __name__ == "__main__":

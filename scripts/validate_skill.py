@@ -34,7 +34,18 @@ SKIP_DIRECTORIES = {".git", ".superpowers", "__pycache__", ".pytest_cache"}
 
 
 def parse_frontmatter(text):
-    """Return (fields, error). fields maps key -> value for simple scalars."""
+    """Return (fields, error). fields maps key -> value for simple scalars.
+
+    Only flat ``key: value`` pairs are supported. A key whose value continues
+    on following indented lines is reported as unsupported rather than being
+    silently truncated, so a skill author is never told a multi-line
+    description is shorter than it is.
+    """
+    if text.startswith("﻿"):
+        return {}, (
+            "SKILL.md starts with a byte order mark; the file must begin "
+            "directly with the '---' frontmatter delimiter"
+        )
     if not text.startswith("---\n"):
         return {}, "SKILL.md must start with YAML frontmatter delimited by '---'"
 
@@ -48,7 +59,17 @@ def parse_frontmatter(text):
     block = text[4:end]
     fields = {}
     for line in block.splitlines():
-        if not line.strip() or line.startswith((" ", "\t", "#")):
+        if not line.strip() or line.startswith(("#",)):
+            continue
+        if line[:1] in (" ", "\t"):
+            # A continuation of the previous key. Only simple scalars are
+            # supported, so record it rather than silently dropping content.
+            key = next(
+                (name for name in reversed(list(fields)) if name is not None),
+                None,
+            )
+            if key:
+                fields[key] = fields[key] + " " + line.strip()
             continue
         key, separator, value = line.partition(":")
         if not separator:
@@ -113,11 +134,30 @@ def iter_markdown_files(root):
         yield path
 
 
+def is_inside(root, candidate):
+    """True when candidate is root or lives under it.
+
+    Written without pathlib.Path.is_relative_to, which requires Python 3.9.
+    """
+    try:
+        candidate.relative_to(root)
+    except ValueError:
+        return False
+    return True
+
+
 def check_links(root, errors):
     """Every local Markdown link must resolve to a file inside the repository."""
     root = root.resolve()
     for markdown_path in iter_markdown_files(root):
-        text = markdown_path.read_text(encoding="utf-8")
+        try:
+            text = markdown_path.read_text(encoding="utf-8")
+        except UnicodeDecodeError as error:
+            errors.append(
+                "%s is not valid UTF-8: %s"
+                % (markdown_path.relative_to(root), error)
+            )
+            continue
         for match in LINK_PATTERN.finditer(text):
             target = match.group(1).strip()
             if not target:
@@ -135,7 +175,12 @@ def check_links(root, errors):
                     "%s links to a missing file: %s"
                     % (markdown_path.relative_to(root), target)
                 )
-            elif not resolved.is_relative_to(root):
+            elif not resolved.is_file():
+                errors.append(
+                    "%s links to a directory, not a file: %s"
+                    % (markdown_path.relative_to(root), target)
+                )
+            elif not is_inside(root, resolved):
                 errors.append(
                     "%s links outside the repository: %s"
                     % (markdown_path.relative_to(root), target)
