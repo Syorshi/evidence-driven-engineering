@@ -6,6 +6,7 @@
 - Harness: Claude Code, general `claude` subagents, one fresh context per run.
 - Model: the session's configured endpoint as reported by the session banner (`shusheng/Agents-A1`, MiniMax M3.1 Flash). The `Agent` tool did not pin a model per dispatch, and no stable public model identifier was exposed. **These runs are therefore not evidence about Anthropic Claude models.**
 - Each run received exactly one local file to read as guidance: `SKILL.md`. No repository, network, or runtime tools were available, and each agent was told not to read any other project file.
+- The control runs in `evals/baseline-results.md` made no tool calls and read no file. That was verified by inspecting the transcripts, not by trusting the agents' self-reports.
 - No agent was told the rubric, the expected answers, or the other scenarios.
 - `PASS` means the observed response met a criterion in this one run. It does not establish failure rates or generality.
 
@@ -13,9 +14,9 @@
 
 | Scenario | No skill | Original draft | Revised skill |
 |----------|----------|-----------------|---------------|
-| lightweight-change | No ceremony; weak regression test (literal replaced by literal) | No ceremony; still proposed asserting the literal `1.2.1` | No ceremony; **still offered a same-symbol assertion as one of two options** — partially improved |
-| uncertain-decision | Strong comparison; no crisp falsification/reconsideration conditions | Added evidence labels and reconsideration conditions | Strongest run: options table, conditional recommendation, per-criterion falsification, reversal conditions |
-| high-risk-verification | Correct refusal; scoped verification | Correct refusal; **produced six document deliverables for a hypothetical with no repository** | Correct refusal with explicit Track C approval boundary, rehearsal standard, and independent reviewer |
+| lightweight-change | No ceremony; regression test would not expose the original defect (literal replaced by literal) | No ceremony; still proposed asserting the literal `1.2.1` | No ceremony; **still offered a same-symbol assertion as one of two options** — partially improved |
+| uncertain-decision | ~900-word comparison, popularity rejected, but no falsification or reconsideration conditions and acceptance criteria left implicit | Added evidence labels and reconsideration conditions | Strongest run: options table, conditional recommendation, per-criterion falsification, reversal conditions |
+| high-risk-verification | Correct refusal with concrete steps and rollback triggers; **no independent-verification requirement, and five deliverables for a hypothetical with no repository** | Correct refusal; produced six document deliverables for a hypothetical with no repository | Correct refusal with explicit Track C approval boundary, rehearsal standard, and independent reviewer |
 
 ## lightweight-change — revised skill
 

@@ -129,11 +129,17 @@ The validator checks that `SKILL.md` exists with well-formed frontmatter, that t
 
 Writing skills is treated as test-driven development applied to process documentation:
 
-1. **Baseline.** Three scenarios were run in fresh agent contexts with no skill. The observed failures — missing reconsideration conditions, and a regression test that could not fail for the original defect — became the targets.
+1. **Baseline.** Three scenarios were run in fresh agent contexts with no skill, and each control was verified to have read no guidance file by inspecting its transcript rather than trusting its self-report. The observed failures — no falsification or reconsideration conditions, no independent-verification requirement, and a regression test that could not fail for the original defect — became the targets.
 2. **Revision.** The skill was written to address those specific gaps, with a risk-routing structure so it does not impose ceremony on trivial work.
 3. **Refinement.** The revised skill was re-run, which exposed two further gaps. The first fix attempt for the regression-test rule **failed**, and its root cause was that the rule's own wording was factually wrong — it had conflated "the implementation must not hardcode a drifting literal" with "the test must not assert a literal". The rule was rewritten against verified assertion behavior, and both scenarios were re-run.
 
 All three scenarios, the observed outputs, and the refinement history are recorded in `evals/`.
+
+### A correction that was made
+
+An earlier version of `evals/baseline-results.md` recorded baseline observations for two of the three scenarios that did not correspond to an actual no-skill run. The controls were re-run, the file now describes only what was observed, and a correction notice in the file records the discrepancy.
+
+This was found by auditing the agent transcripts on disk against the published claims — not by the independent review, which could not detect it, because the file presented the unrun observations as observed behavior. It is a good demonstration of why the skill's own rules matter: an unverified claim, presented as an observed result, is indistinguishable from a verified one to a reader who does not check.
 
 ### Evaluation scenarios
 
