@@ -19,7 +19,7 @@
 - Use English for executable skill content, English plus Chinese in `README.md`, and the MIT license.
 - Use no third-party Python dependencies and no plugin-specific configuration.
 - Do not claim cross-runtime or cross-model effectiveness without corresponding tests.
-- Default branch is `main`; final GitHub repository is public under `2210506013`.
+- Default branch is `main`; final GitHub repository is public under `Syorshi`.
 - Commit messages end with `Co-Authored-By: Claude Code <noreply@anthropic.com>`.
 
 ## Review Focus
@@ -156,7 +156,7 @@ README explains purpose, when to use, directory layout, validation commands, Cla
 
 - [ ] **Step 2: Add public repository essentials**
 
-Use the standard MIT text with `Copyright (c) 2026 2210506013`; ignore Python caches, local test artifacts, and secrets. Do not add unnecessary CI or package management files.
+Use the standard MIT text with `Copyright (c) 2026 Syorshi`; ignore Python caches, local test artifacts, and secrets. Do not add unnecessary CI or package management files.
 
 - [ ] **Step 3: Run full local verification**
 
@@ -180,15 +180,15 @@ git commit -m "docs: prepare public skill release"
 
 **Interfaces:**
 - Consumes: verified commits on local `main`.
-- Produces: `https://github.com/2210506013/evidence-driven-engineering` with public visibility and remote tracking.
+- Produces: `https://github.com/Syorshi/evidence-driven-engineering` with public visibility and remote tracking.
 
 - [ ] **Step 1: Check repository availability and final authentication**
 
-Run `gh auth status` and `gh repo view 2210506013/evidence-driven-engineering --json name,visibility,url`. If the name exists, inspect rather than overwrite it; stop and report a conflict. If absent, proceed with the approved name.
+Run `gh auth status` and `gh repo view Syorshi/evidence-driven-engineering --json name,visibility,url`. If the name exists, inspect rather than overwrite it; stop and report a conflict. If absent, proceed with the approved name.
 
 - [ ] **Step 2: Create and push the public repository**
 
-Run `gh repo create 2210506013/evidence-driven-engineering --public --source . --remote origin --push --description "Evidence-driven engineering practices for AI agents"`. Do not force push and do not publish any unreviewed local files.
+Run `gh repo create Syorshi/evidence-driven-engineering --public --source . --remote origin --push --description "Evidence-driven engineering practices for AI agents"`. Do not force push and do not publish any unreviewed local files.
 
 - [ ] **Step 3: Verify the remote state**
 

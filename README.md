@@ -48,7 +48,7 @@ It also enforces a few things that are easy to skip under time pressure:
 **macOS / Linux:**
 
 ```bash
-git clone https://github.com/2210506013/evidence-driven-engineering.git
+git clone https://github.com/Syorshi/evidence-driven-engineering.git
 mkdir -p ~/.claude/skills/evidence-driven-engineering
 cp evidence-driven-engineering/SKILL.md ~/.claude/skills/evidence-driven-engineering/
 cp -r evidence-driven-engineering/references ~/.claude/skills/evidence-driven-engineering/
@@ -57,7 +57,7 @@ cp -r evidence-driven-engineering/references ~/.claude/skills/evidence-driven-en
 **Windows (PowerShell):**
 
 ```powershell
-git clone https://github.com/2210506013/evidence-driven-engineering.git
+git clone https://github.com/Syorshi/evidence-driven-engineering.git
 $dest = "$env:USERPROFILE\.claude\skills\evidence-driven-engineering"
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 Copy-Item evidence-driven-engineering\SKILL.md $dest
@@ -189,7 +189,7 @@ AI agent 常常给出结构完整、语气笃定、却并不正确的答案：�
 ### 安装（Claude Code 个人 skill）
 
 ```bash
-git clone https://github.com/2210506013/evidence-driven-engineering.git
+git clone https://github.com/Syorshi/evidence-driven-engineering.git
 mkdir -p ~/.claude/skills/evidence-driven-engineering
 cp evidence-driven-engineering/SKILL.md ~/.claude/skills/evidence-driven-engineering/
 cp -r evidence-driven-engineering/references ~/.claude/skills/evidence-driven-engineering/
