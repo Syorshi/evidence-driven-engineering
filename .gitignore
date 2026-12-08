@@ -1,0 +1,15 @@
+# Python caches and local tooling
+__pycache__/
+*.py[cod]
+.coverage
+htmlcov/
+
+# Local evaluation and execution artifacts
+evals/local-results/
+.superpowers/
+
+# Local credentials and environment overrides
+.env
+.env.*
+*.pem
+*.key
